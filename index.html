@@ -588,7 +588,7 @@ const BRAND = 'BOADX';
 
 /* ============================================================ */
 const CREAM = '#EDE3C6';
-const DISPLAY_FONT = '800 %SPX "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif';
+const DISPLAY_FONT = '900 %SPX "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif';
 
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -803,7 +803,7 @@ function cardGeometry(w, h, r) {
 }
 const cardGeo = cardGeometry(CARD_W, CARD_H, 0.12);
 
-function makeCard({ faceTex, backTex = TEX.back, glassOpacity = 0.5, glow = 1 }) {
+function makeCard({ faceTex, backTex = TEX.back, glassOpacity = 0.26, glow = 1 }) {
   const group = new THREE.Group();
 
   const glassMat = new THREE.MeshPhysicalMaterial({
@@ -882,24 +882,33 @@ function drawTypeCanvas(canvasEl, kind) {
   const font = (s) => DISPLAY_FONT.replace('%S', s);
   const probe = 100;
   ctx.font = font(probe);
-  if ('letterSpacing' in ctx) ctx.letterSpacing = `${-0.038 * probe}px`;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${-0.045 * probe}px`;
   let widest = 0;
   for (const l of lines) widest = Math.max(widest, ctx.measureText(l.t).width);
-  const size = Math.round(Math.min(h * 0.275, (w * 0.88 * probe) / widest));
+  const size = Math.round(Math.min(h * (kind === 'hero' ? 0.30 : 0.275), (w * 0.97 * probe) / (widest * 1.1)));
   ctx.font = font(size);
-  if ('letterSpacing' in ctx) ctx.letterSpacing = `${-0.038 * size}px`;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${-0.045 * size}px`;
 
   ctx.shadowColor = 'rgba(255,236,196,0.22)';
   ctx.shadowBlur = size * 0.05;
 
   for (const l of lines) {
+    const ax = w * l.x;
+    ctx.save();
+    ctx.translate(ax, 0);
+    ctx.scale(1.1, 1);
+    ctx.translate(-ax, 0);
     ctx.textAlign = l.align === 'left' ? 'left' : 'right';
     ctx.globalAlpha = 0.92;
-    ctx.fillText(l.t, w * l.x, h * l.y);
+    ctx.fillText(l.t, ax, h * l.y);
     ctx.globalAlpha = 1;
     ctx.shadowBlur = size * 0.016;
-    ctx.fillText(l.t, w * l.x, h * l.y);
+    ctx.lineWidth = size * 0.022;
+    ctx.strokeStyle = ctx.fillStyle;
+    ctx.strokeText(l.t, ax, h * l.y);
+    ctx.fillText(l.t, ax, h * l.y);
     ctx.shadowBlur = size * 0.05;
+    ctx.restore();
   }
   ctx.shadowBlur = 0;
   ctx.globalAlpha = 1;
