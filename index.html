@@ -1024,8 +1024,8 @@ function layout() {
 
   const wide = worldSize(0).w;
   L.cardScale = THREE.MathUtils.clamp(wide / 7.7, 0.5, 1.0);
-  L.fanStep = 1.16 * L.cardScale;
-  L.baseY = -1.5 * L.cardScale - 0.15;
+  L.fanStep = 1.02 * L.cardScale;
+  L.baseY = -1.02 * L.cardScale - 0.05;
 
   const tz = -1.6;
   const ts = worldSize(tz);
@@ -1059,7 +1059,7 @@ function fanPose(i) {
   return {
     p: V(u * L.fanStep, L.baseY - Math.abs(u) * 0.08, -Math.abs(u) * 0.2),
     r: E(-0.42, u * 0.13, -u * 0.15),
-    s: L.cardScale * 0.9
+    s: L.cardScale * 0.76
   };
 }
 
